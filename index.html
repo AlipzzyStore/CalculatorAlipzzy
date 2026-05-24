@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlipzzyKalkulator - Dashboard Alat Hitung Premium & Interaktif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .mono-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.5);
+    }
+    /* Glassmorphism utility */
+    .glass-effect {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+  <script>
+    // Konfigurasi Tema Kustom Tailwind
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f4ff',
+              100: '#e1e9ff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 transition-colors duration-300 overflow-x-hidden antialiased selection:bg-brand-500 selection:text-white" id="root-body">
+
+  <div class="flex h-full min-h-screen overflow-hidden">
+    
+    <!-- SIDEBAR (Navigasi Kiri) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex flex-col w-72 bg-white border-r border-slate-150 transition-transform duration-300 transform md:translate-x-0 -translate-x-full md:relative flex-shrink-0">
+      <!-- Logo / Identitas -->
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="https://files.catbox.moe/lsa4e1.png" 
+               alt="Alipzzy Logo" 
+               class="w-11 h-11 rounded-2xl object-cover shadow-md shadow-brand-500/10 border border-slate-100"
+               id="sidebar-logo-img"
+               onerror="this.onerror=null; this.classList.add('hidden'); document.getElementById('fallback-logo-icon').classList.remove('hidden');" />
+          
+          <div id="fallback-logo-icon" class="hidden p-2.5 bg-brand-500 text-white rounded-2xl shadow-lg shadow-brand-500/20">
+            <i data-lucide="calculator" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight tracking-tight text-slate-900">Alipzzy</h1>
+            <span class="text-xs font-semibold text-brand-600 tracking-wider uppercase">Kalkulator v2.5</span>
+          </div>
+        </div>
+        <!-- Tombol Tutup Sidebar di Mobile -->
+        <button onclick="toggleSidebar()" class="p-2 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 md:hidden transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <span class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase block mb-3">Menu Utama</span>
+        
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="sidebar-btn active flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-200">
+          <div class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </div>
+          <span class="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full font-semibold">Home</span>
+        </button>
+
+        <button onclick="switchTab('standard')" id="btn-standard" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="hash" class="w-4 h-4 text-slate-400"></i>
+          <span>Kalkulator Standar</span>
+        </button>
+
+        <button onclick="switchTab('scientific')" id="btn-scientific" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="binary" class="w-4 h-4 text-slate-400"></i>
+          <span>Kalkulator Ilmiah (Sains)</span>
+        </button>
+
+        <span class="px-3 pt-6 text-[10px] font-bold tracking-widest text-slate-400 uppercase block mb-3">Fitur Cerdas</span>
+
+        <button onclick="switchTab('converter')" id="btn-converter" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-slate-400"></i>
+          <span>Konverter Unit</span>
+        </button>
+
+        <button onclick="switchTab('financial')" id="btn-financial" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="trending-up" class="w-4 h-4 text-slate-400"></i>
+          <span>Investasi & Pinjaman</span>
+        </button>
+
+        <button onclick="switchTab('health')" id="btn-health" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="heart" class="w-4 h-4 text-slate-400"></i>
+          <span>Indeks Massa Tubuh (BMI)</span>
+        </button>
+
+        <button onclick="switchTab('age')" id="btn-age" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+          <span>Kalkulator Umur</span>
+        </button>
+
+        <span class="px-3 pt-6 text-[10px] font-bold tracking-widest text-slate-400 uppercase block mb-3">Alat Produktif (Baru)</span>
+
+        <button onclick="switchTab('tip')" id="btn-tip" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="coins" class="w-4 h-4 text-slate-400"></i>
+          <span>Tip & Patungan Tagihan</span>
+        </button>
+
+        <button onclick="switchTab('discount')" id="btn-discount" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-slate-400"></i>
+          <span>Kalkulator Belanja & Diskon</span>
+        </button>
+
+        <button onclick="switchTab('base')" id="btn-base" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="cpu" class="w-4 h-4 text-slate-400"></i>
+          <span>Programmer Base Converter</span>
+        </button>
+
+        <button onclick="switchTab('gpa')" id="btn-gpa" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400"></i>
+          <span>Kalkulator IPK Kuliah</span>
+        </button>
+
+        <button onclick="switchTab('password')" id="btn-password" class="sidebar-btn flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+          <span>Generator Password Aman</span>
+        </button>
+
+        <span class="px-3 pt-6 text-[10px] font-bold tracking-widest text-slate-400 uppercase block mb-3">Mulai Bosan?</span>
+
+        <button onclick="switchTab('quiz')" id="btn-quiz" class="sidebar-btn flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200">
+          <div class="flex items-center gap-3">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500 animate-bounce"></i>
+            <span>Asah Otak (Kuis)</span>
+          </div>
+          <span class="text-xs bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full font-bold">Game</span>
+        </button>
+
+        <span class="px-3 pt-6 text-[10px] font-bold tracking-widest text-slate-400 uppercase block mb-3">Bantuan & Dukungan</span>
+
+        <div class="space-y-2">
+          <!-- WhatsApp Channel -->
+          <a href="https://wa.me/6281399649577" target="_blank" rel="noopener noreferrer" onclick="playTap()" class="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-all duration-200 shadow-sm border border-emerald-100">
+            <div class="flex items-center gap-3">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-500 animate-pulse"></i>
+              <span>CS WhatsApp</span>
+            </div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </a>
+
+          <!-- Telegram Channel -->
+          <a href="https://t.me/AlipzzyOfficiaL" target="_blank" rel="noopener noreferrer" onclick="playTap()" class="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-sm font-semibold text-sky-600 bg-sky-50 hover:bg-sky-100 transition-all duration-200 shadow-sm border border-sky-100">
+            <div class="flex items-center gap-3">
+              <i data-lucide="send" class="w-4 h-4 text-sky-500 animate-pulse"></i>
+              <span>CS Telegram</span>
+            </div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-400"></i>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Panel Akun Pengguna / Credit -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+        <div class="flex items-center gap-3 p-2 rounded-xl">
+          <img src="https://files.catbox.moe/lsa4e1.png" 
+               alt="Sobat Alipzzy" 
+               class="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-sm" 
+               onerror="this.onerror=null; this.src='https://placehold.co/36x36/3b82f6/ffffff?text=AZ'"/>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-800 truncate">Sobat Alipzzy</p>
+            <p class="text-xs text-slate-400 truncate">Session Active</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA (Kanan) -->
+    <main class="flex-1 flex flex-col min-w-0 h-full overflow-y-auto">
+      
+      <!-- TOP BAR (Navigasi Atas & Pengaturan Global) -->
+      <header class="h-16 bg-white/85 border-b border-slate-150 flex items-center justify-between px-6 sticky top-0 z-40 glass-effect">
+        <div class="flex items-center gap-4">
+          <!-- Tombol Hamburger Mobile -->
+          <button onclick="toggleSidebar()" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl md:hidden transition-all">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          
+          <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-400">
+            <span>Aplikasi</span>
+            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+            <span id="breadcrumb-active" class="text-slate-600 font-semibold">Dashboard Utama</span>
+          </div>
+        </div>
+
+        <!-- Tombol Kontrol Tema & Suara -->
+        <div class="flex items-center gap-3">
+          <!-- Tombol Efek Suara -->
+          <button onclick="toggleSound()" id="sound-toggle" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all flex items-center gap-1.5" title="Aktifkan/Matikan Suara Klik">
+            <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4 text-emerald-500"></i>
+            <span class="text-xs font-semibold hidden sm:inline text-slate-600">Suara</span>
+          </button>
+
+          <!-- Dropdown Tema -->
+          <div class="relative">
+            <button onclick="toggleThemeDropdown()" class="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all flex items-center gap-1.5" id="theme-btn">
+              <i data-lucide="palette" class="w-4 h-4 text-brand-500"></i>
+              <span class="text-xs font-semibold hidden sm:inline text-slate-600">Tema</span>
+            </button>
+            
+            <div id="theme-dropdown" class="absolute right-0 mt-2 w-48 bg-white border border-slate-100 rounded-2xl shadow-xl py-2 hidden z-50">
+              <button onclick="setTheme('light')" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                <span class="w-3 h-3 rounded-full bg-blue-500"></span> Minimalis Putih
+              </button>
+              <button onclick="setTheme('dark')" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                <span class="w-3 h-3 rounded-full bg-slate-900"></span> Gelap Pekat (Amoled)
+              </button>
+              <button onclick="setTheme('pastel')" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                <span class="w-3 h-3 rounded-full bg-rose-300"></span> Soft Pastel (Gemes)
+              </button>
+              <button onclick="setTheme('emerald')" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Cyber Forest (Hijau)
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- KONTEN HALAMAN UTAMA -->
+      <div class="p-6 md:p-8 flex-1 max-w-7xl w-full mx-auto" id="main-content">
+        
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content block space-y-8 animate-fade-in">
+          <!-- Hero Section -->
+          <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-slate-950/20">
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.6),transparent)]"></div>
+            <div class="relative z-10 max-w-xl">
+              <span class="bg-brand-500/30 text-brand-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-brand-500/20">Dashboard Utama</span>
+              <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mt-4 leading-tight">Halo, Selamat Datang di AlipzzyKalkulator!</h2>
+              <p class="text-slate-300 mt-3 text-sm md:text-base">Satu aplikasi untuk seluruh kebutuhan kalkulasi harian Anda. Mulai dari hitungan cepat matematika, analisis investasi jangka panjang, pantauan kesehatan, hingga konverter komprehensif.</p>
+              
+              <div class="mt-6 flex flex-wrap gap-3">
+                <button onclick="switchTab('standard')" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold tracking-wide transition-all duration-200 shadow-lg shadow-brand-500/20">
+                  Mulai Menghitung
+                </button>
+                <button onclick="switchTab('quiz')" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold tracking-wide border border-white/10 transition-all duration-200">
+                  Bermain Game Kuis
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statistik Ringkas Sesi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 flex items-center justify-between shadow-sm">
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Hitungan Sesi Ini</p>
+                <h3 id="stat-total-calc" class="text-2xl font-bold text-slate-800">0</h3>
+              </div>
+              <div class="p-3 bg-indigo-50 text-indigo-500 rounded-xl">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 flex items-center justify-between shadow-sm">
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Skor Kuis Terbaik</p>
+                <h3 id="stat-quiz-score" class="text-2xl font-bold text-slate-800">0</h3>
+              </div>
+              <div class="p-3 bg-amber-50 text-amber-500 rounded-xl">
+                <i data-lucide="award" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 flex items-center justify-between shadow-sm">
+              <div class="space-y-1">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tema Aktif</p>
+                <h3 id="stat-active-theme" class="text-lg font-bold text-slate-800 capitalize">Putih</h3>
+              </div>
+              <div class="p-3 bg-emerald-50 text-emerald-500 rounded-xl">
+                <i data-lucide="palette" class="w-6 h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilihan Fitur Utama (Grid) -->
+          <div class="space-y-4">
+            <h4 class="text-lg font-bold text-slate-800 tracking-tight">Eksplorasi Layanan Hitung</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              
+              <!-- Card: Standar -->
+              <div onclick="switchTab('standard')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-brand-50 text-slate-600 group-hover:text-brand-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="hash" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">Kalkulator Standar</h5>
+                <p class="text-xs text-slate-400">Pecahkan operasi dasar matematika (+, -, *, /) dengan tombol intuitif dan antarmuka responsif.</p>
+              </div>
+
+              <!-- Card: Ilmiah -->
+              <div onclick="switchTab('scientific')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-cyan-50 text-slate-600 group-hover:text-cyan-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="binary" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">Sains & Aljabar</h5>
+                <p class="text-xs text-slate-400">Akses fitur trigonometri (sin, cos, tan), logaritma, akar kuadrat, eksponensial, dan konstanta penting.</p>
+              </div>
+
+              <!-- Card: Konverter -->
+              <div onclick="switchTab('converter')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-emerald-50 text-slate-600 group-hover:text-emerald-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">Konverter Satuan</h5>
+                <p class="text-xs text-slate-400">Konversi nilai panjang, berat, suhu, dan area dengan akurasi tinggi dan instan.</p>
+              </div>
+
+              <!-- Card: Investasi -->
+              <div onclick="switchTab('financial')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-rose-50 text-slate-600 group-hover:text-rose-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">Finansial & Bunga</h5>
+                <p class="text-xs text-slate-400">Hitung perkembangan bunga majemuk investasi masa depan atau simulasi cicilan pinjaman bulanan.</p>
+              </div>
+
+              <!-- Card: Kesehatan -->
+              <div onclick="switchTab('health')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-pink-50 text-slate-600 group-hover:text-pink-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="heart" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">BMI & Kesehatan</h5>
+                <p class="text-xs text-slate-400">Pantau apakah berat badan ideal berdasarkan hitungan Index Massa Tubuh, dilengkapi asupan air harian.</p>
+              </div>
+
+              <!-- Card: Kuis -->
+              <div onclick="switchTab('quiz')" class="group cursor-pointer bg-white border border-slate-100 hover:border-brand-500/30 hover:shadow-xl rounded-2xl p-6 transition-all duration-300">
+                <div class="p-3 bg-slate-50 group-hover:bg-amber-50 text-slate-600 group-hover:text-amber-500 w-fit rounded-xl transition-colors mb-5">
+                  <i data-lucide="trophy" class="w-6 h-6"></i>
+                </div>
+                <h5 class="font-bold text-slate-800 text-base mb-1">Kuis Asah Otak</h5>
+                <p class="text-xs text-slate-400">Asah ketangkasan matematika Anda lewat mini game interaktif berbatas waktu.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: STANDAR ================= -->
+        <section id="tab-standard" class="tab-content hidden animate-fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Frame Kalkulator Utama -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-100 shadow-xl max-w-md mx-auto w-full">
+              <div class="bg-slate-900 rounded-2xl p-5 mb-5 flex flex-col justify-end min-h-[140px] text-right text-white shadow-inner relative overflow-hidden">
+                <span class="absolute top-3 left-4 text-[10px] uppercase font-bold text-slate-500 tracking-wider">Standar</span>
+                <div id="standard-expression" class="text-slate-400 text-sm tracking-wide h-6 overflow-hidden select-all opacity-80 mono-font mb-1"></div>
+                <div id="standard-display" class="text-3xl font-bold tracking-tight truncate mono-font">0</div>
+              </div>
+
+              <!-- Tombol-tombol -->
+              <div class="grid grid-cols-4 gap-3">
+                <!-- Row 1 -->
+                <button onclick="pressStd('C')" class="col-span-2 py-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-base rounded-2xl transition-all shadow-sm">Clear</button>
+                <button onclick="pressStd('backspace')" class="py-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl transition-all flex items-center justify-center shadow-sm">
+                  <i data-lucide="delete" class="w-5 h-5"></i>
+                </button>
+                <button onclick="pressStd('/')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-lg rounded-2xl transition-all shadow-sm">/</button>
+
+                <!-- Row 2 -->
+                <button onclick="pressStd('7')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">7</button>
+                <button onclick="pressStd('8')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">8</button>
+                <button onclick="pressStd('9')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">9</button>
+                <button onclick="pressStd('*')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-lg rounded-2xl transition-all shadow-sm">×</button>
+
+                <!-- Row 3 -->
+                <button onclick="pressStd('4')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">4</button>
+                <button onclick="pressStd('5')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">5</button>
+                <button onclick="pressStd('6')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">6</button>
+                <button onclick="pressStd('-')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-lg rounded-2xl transition-all shadow-sm">−</button>
+
+                <!-- Row 4 -->
+                <button onclick="pressStd('1')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">1</button>
+                <button onclick="pressStd('2')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">2</button>
+                <button onclick="pressStd('3')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">3</button>
+                <button onclick="pressStd('+')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-lg rounded-2xl transition-all shadow-sm">+</button>
+
+                <!-- Row 5 -->
+                <button onclick="pressStd('0')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm col-span-2">0</button>
+                <button onclick="pressStd('.')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-lg rounded-2xl transition-all shadow-sm">.</button>
+                <button onclick="pressStd('=')" class="py-4 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xl rounded-2xl transition-all shadow-lg shadow-brand-500/20">=</button>
+              </div>
+            </div>
+
+            <!-- Panel Riwayat -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm h-full max-w-md lg:max-w-none mx-auto w-full flex flex-col min-h-[380px]">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
+                  <h4 class="font-bold text-slate-800 text-sm">Riwayat Hitung</h4>
+                </div>
+                <button onclick="clearHistory()" class="text-xs font-semibold text-slate-400 hover:text-rose-500 transition-colors">Hapus Semua</button>
+              </div>
+              <div id="history-container" class="flex-1 overflow-y-auto space-y-3 pr-1 max-h-[290px]">
+                <p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat perhitungan.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: SCIENTIFIC ================= -->
+        <section id="tab-scientific" class="tab-content hidden animate-fade-in">
+          <div class="max-w-xl mx-auto bg-white p-6 rounded-3xl border border-slate-100 shadow-xl w-full">
+            <div class="bg-slate-900 rounded-2xl p-5 mb-5 flex flex-col justify-end min-h-[140px] text-right text-white shadow-inner relative overflow-hidden">
+              <span class="absolute top-3 left-4 text-[10px] uppercase font-bold text-slate-500 tracking-wider">Ilmiah (Sains)</span>
+              <!-- Toggle Rad / Deg -->
+              <span id="angle-mode-badge" class="absolute top-3 right-4 text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full text-slate-200 cursor-pointer hover:bg-white/20" onclick="toggleAngleMode()">DEG</span>
+              <div id="sci-expression" class="text-slate-400 text-sm tracking-wide h-6 overflow-hidden select-all opacity-80 mono-font mb-1"></div>
+              <div id="sci-display" class="text-3xl font-bold tracking-tight truncate mono-font">0</div>
+            </div>
+
+            <!-- Tombol Grid Ilmiah -->
+            <div class="grid grid-cols-5 gap-2.5">
+              <!-- Baris Fungsi Matematika Lanjutan -->
+              <button onclick="pressSci('sin')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">sin</button>
+              <button onclick="pressSci('cos')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">cos</button>
+              <button onclick="pressSci('tan')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">tan</button>
+              <button onclick="pressSci('sqrt')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">√</button>
+              <button onclick="pressSci('^')" class="py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-600 font-semibold text-xs rounded-xl transition-all">xʸ</button>
+
+              <button onclick="pressSci('log')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">log</button>
+              <button onclick="pressSci('ln')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">ln</button>
+              <button onclick="pressSci('pi')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">π</button>
+              <button onclick="pressSci('e')" class="py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-xl transition-all">e</button>
+              <button onclick="pressSci('(')" class="py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-600 font-semibold text-xs rounded-xl transition-all">(</button>
+
+              <!-- Mulai Angka & Dasar -->
+              <button onclick="pressSci('7')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">7</button>
+              <button onclick="pressSci('8')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">8</button>
+              <button onclick="pressSci('9')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">9</button>
+              <button onclick="pressSci('backspace')" class="py-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl transition-all flex items-center justify-center">
+                <i data-lucide="delete" class="w-4 h-4"></i>
+              </button>
+              <button onclick="pressSci(')')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-semibold text-xs rounded-xl transition-all">)</button>
+
+              <button onclick="pressSci('4')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">4</button>
+              <button onclick="pressSci('5')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">5</button>
+              <button onclick="pressSci('6')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">6</button>
+              <button onclick="pressSci('/')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-base rounded-2xl transition-all">/</button>
+              <button onclick="pressSci('C')" class="py-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-2xl transition-all">Clear</button>
+
+              <button onclick="pressSci('1')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">1</button>
+              <button onclick="pressSci('2')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">2</button>
+              <button onclick="pressSci('3')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">3</button>
+              <button onclick="pressSci('*')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-base rounded-2xl transition-all">×</button>
+              <button onclick="pressSci('-')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-base rounded-2xl transition-all">−</button>
+
+              <button onclick="pressSci('0')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all col-span-2">0</button>
+              <button onclick="pressSci('.')" class="py-4 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-base rounded-2xl transition-all">.</button>
+              <button onclick="pressSci('+')" class="py-4 bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-base rounded-2xl transition-all">+</button>
+              <button onclick="pressSci('=')" class="py-4 bg-brand-500 hover:bg-brand-600 text-white font-bold text-lg rounded-2xl transition-all shadow-lg shadow-brand-500/20">=</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: CONVERTER ================= -->
+        <section id="tab-converter" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl">
+            <h4 class="text-xl font-bold text-slate-800 mb-6">Konverter Satuan Instan</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <!-- Jenis Satuan -->
+              <div class="md:col-span-3 space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Kategori Konverter</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button onclick="setConvCategory('length')" id="btn-conv-length" class="conv-cat-btn py-2.5 rounded-xl border border-brand-500/10 bg-brand-50 text-brand-600 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="ruler" class="w-4 h-4"></i> Panjang
+                  </button>
+                  <button onclick="setConvCategory('weight')" id="btn-conv-weight" class="conv-cat-btn py-2.5 rounded-xl border border-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="scale" class="w-4 h-4"></i> Berat
+                  </button>
+                  <button onclick="setConvCategory('temp')" id="btn-conv-temp" class="conv-cat-btn py-2.5 rounded-xl border border-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="thermometer" class="w-4 h-4"></i> Suhu
+                  </button>
+                  <button onclick="setConvCategory('area')" id="btn-conv-area" class="conv-cat-btn py-2.5 rounded-xl border border-slate-100 text-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Area
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <!-- Dari -->
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Dari Satuan</label>
+                <select id="conv-from-unit" onchange="runConversion()" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                  <!-- Generated via JS -->
+                </select>
+                <div class="space-y-2">
+                  <span class="text-xs text-slate-400">Masukkan Nilai</span>
+                  <input type="number" id="conv-from-value" oninput="runConversion()" value="1" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 font-semibold text-lg text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20 transition-all">
+                </div>
+              </div>
+
+              <!-- Ke -->
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ke Satuan</label>
+                <select id="conv-to-unit" onchange="runConversion()" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                  <!-- Generated via JS -->
+                </select>
+                <div class="space-y-2">
+                  <span class="text-xs text-slate-400">Hasil Konversi</span>
+                  <div id="conv-to-value" class="w-full bg-brand-50/50 border border-brand-100/30 rounded-xl px-4 py-3 font-bold text-lg text-brand-600 h-[54px] flex items-center">
+                    1
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catatan Rumus Ringkas -->
+            <div class="mt-8 p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-start gap-3">
+              <i data-lucide="info" class="w-5 h-5 text-brand-500 flex-shrink-0 mt-0.5"></i>
+              <p id="conv-formula-desc" class="text-xs text-slate-500 leading-relaxed">Pilih kategori dan nilai di atas untuk otomatis menampilkan hasil konversi real-time dengan rumus presisi tinggi.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: FINANCIAL ================= -->
+        <section id="tab-financial" class="tab-content hidden animate-fade-in">
+          <div class="max-w-4xl mx-auto space-y-8">
+            
+            <!-- Tab Menu Finansial -->
+            <div class="flex justify-center border-b border-slate-150">
+              <div class="flex gap-6">
+                <button onclick="switchFinSubTab('compound')" id="btn-fin-comp" class="fin-subtab-btn pb-3 text-sm font-semibold border-b-2 border-brand-500 text-brand-600 transition-all">
+                  Investasi (Bunga Majemuk)
+                </button>
+                <button onclick="switchFinSubTab('loan')" id="btn-fin-loan" class="fin-subtab-btn pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-600 transition-all">
+                  Simulasi Cicilan Pinjaman
+                </button>
+              </div>
+            </div>
+
+            <!-- Konten Bunga Majemuk -->
+            <div id="fin-compound-panel" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div class="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Setoran Awal (Prinsipal)</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-3.5 text-sm font-bold text-slate-400">Rp</span>
+                    <input type="number" id="fin-comp-principal" value="10000000" class="w-full bg-slate-50 border border-slate-100 rounded-xl pl-11 pr-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Suku Bunga Tahunan (%)</label>
+                  <input type="number" id="fin-comp-rate" value="6" step="0.1" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Durasi (Tahun)</label>
+                    <input type="number" id="fin-comp-years" value="5" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Frekuensi Akumulasi</label>
+                    <select id="fin-comp-frequency" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-brand-500 transition-colors">
+                      <option value="12">Bulanan</option>
+                      <option value="4">Kuartalan</option>
+                      <option value="1">Tahunan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button onclick="calcCompound()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/10 transition-all">Hitung Hasil</button>
+              </div>
+
+              <!-- Hasil Bunga Majemuk -->
+              <div class="md:col-span-7 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+                <h5 class="font-bold text-slate-800 text-base">Hasil Estimasi Investasi</h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Hasil Akhir</span>
+                    <p id="res-comp-total" class="text-xl font-bold text-brand-600 mt-1">Rp 0</p>
+                  </div>
+                  <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/50">
+                    <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Keuntungan Akumulasi</span>
+                    <p id="res-comp-interest" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+                  </div>
+                </div>
+
+                <div class="p-5 bg-indigo-50/50 rounded-2xl border border-indigo-100/30">
+                  <h6 class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">Simulasi & Penjelasan</h6>
+                  <p id="res-comp-explanation" class="text-xs text-indigo-900/80 leading-relaxed">Lakukan hitungan untuk melihat analisis proyeksi pertumbuhan uang Anda dari waktu ke waktu.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Konten Kredit/Pinjaman -->
+            <div id="fin-loan-panel" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start hidden">
+              <div class="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jumlah Pinjaman Pokok</label>
+                  <div class="relative">
+                    <span class="absolute left-4 top-3.5 text-sm font-bold text-slate-400">Rp</span>
+                    <input type="number" id="fin-loan-amount" value="50000000" class="w-full bg-slate-50 border border-slate-100 rounded-xl pl-11 pr-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Suku Bunga Per Tahun (%)</label>
+                  <input type="number" id="fin-loan-rate" value="10" step="0.1" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tenor/Masa Tenang (Bulan)</label>
+                  <input type="number" id="fin-loan-months" value="24" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+
+                <button onclick="calcLoan()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/10 transition-all">Hitung Cicilan</button>
+              </div>
+
+              <!-- Hasil Pinjaman -->
+              <div class="md:col-span-7 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+                <h5 class="font-bold text-slate-800 text-base">Rincian Angsuran Bulanan</h5>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-100/50">
+                    <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider">Cicilan Bulanan</span>
+                    <p id="res-loan-monthly" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
+                  </div>
+                  <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Bunga Dibayarkan</span>
+                    <p id="res-loan-total-interest" class="text-xl font-bold text-slate-800 mt-1">Rp 0</p>
+                  </div>
+                </div>
+
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-slate-400">Total Pembayaran (Pokok + Bunga)</span>
+                    <span id="res-loan-grand-total" class="font-bold text-slate-700">Rp 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: HEALTH ================= -->
+        <section id="tab-health" class="tab-content hidden animate-fade-in">
+          <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <!-- Form BMI -->
+            <div class="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-5">
+              <h4 class="text-lg font-bold text-slate-800">Ukur Indeks Massa Tubuh (BMI)</h4>
+              
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Jenis Kelamin</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button id="bmi-gender-male" onclick="setBmiGender('male')" class="py-2.5 rounded-xl border border-brand-500 bg-brand-50 text-brand-600 text-xs font-semibold transition-all">Pria</button>
+                  <button id="bmi-gender-female" onclick="setBmiGender('female')" class="py-2.5 rounded-xl border border-slate-100 text-slate-600 text-xs font-semibold transition-all">Wanita</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tinggi Badan (cm)</label>
+                  <input type="number" id="bmi-height" value="170" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Berat Badan (kg)</label>
+                  <input type="number" id="bmi-weight" value="65" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+              </div>
+
+              <button onclick="calcBmi()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/10 transition-all">Analisis Tubuh</button>
+            </div>
+
+            <!-- Hasil BMI -->
+            <div class="md:col-span-7 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+              <h5 class="font-bold text-slate-800 text-base">Hasil Diagnosis Kesehatan</h5>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Skor BMI Anda</span>
+                  <p id="res-bmi-score" class="text-3xl font-extrabold text-slate-800 mt-1">22.5</p>
+                </div>
+                <div class="p-4 rounded-2xl flex flex-col justify-between" id="res-bmi-status-card" style="background-color: #ecfdf5; border: 1px solid #d1fae5;">
+                  <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider" id="res-bmi-status-title">Status Tubuh</span>
+                  <p id="res-bmi-status" class="text-xl font-bold text-emerald-600 mt-1">Normal (Sangat Sehat)</p>
+                </div>
+              </div>
+
+              <!-- Bar Pengukur -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs text-slate-400">
+                  <span>Kurang (&lt;18.5)</span>
+                  <span>Ideal (18.5 - 24.9)</span>
+                  <span>Lebih (&gt;25)</span>
+                </div>
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden flex">
+                  <div class="bg-sky-400 h-full" style="width: 30%;"></div>
+                  <div class="bg-emerald-400 h-full" style="width: 40%;"></div>
+                  <div class="bg-amber-500 h-full" style="width: 30%;"></div>
+                </div>
+              </div>
+
+              <!-- Saran Air Minum Harian -->
+              <div class="p-5 bg-sky-50 rounded-2xl border border-sky-100/50 flex items-start gap-3">
+                <div class="p-2 bg-white text-sky-500 rounded-xl shadow-sm">
+                  <i data-lucide="droplet" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h6 class="text-xs font-bold text-sky-700 uppercase tracking-wider">Saran Kebutuhan Air</h6>
+                  <p id="res-bmi-water" class="text-xs text-sky-900 mt-1 font-medium">Berdasarkan data Anda, disarankan minum minimal 2.1 Liter air putih per hari.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 7: AGE ================= -->
+        <section id="tab-age" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl">
+            <h4 class="text-xl font-bold text-slate-800 mb-6">Hitung Umur Presisi</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tanggal Lahir Anda</label>
+                <input type="date" id="age-birth-date" value="2000-01-01" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Hitung Per Tanggal</label>
+                <input type="date" id="age-target-date" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+            </div>
+
+            <button onclick="calcAge()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/10 transition-all mb-8">Ulas Umur Saya</button>
+
+            <!-- Hasil Hitungan Umur -->
+            <div class="space-y-6">
+              <div class="grid grid-cols-3 gap-4 text-center">
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p id="res-age-years" class="text-3xl font-extrabold text-slate-800">0</p>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 block">Tahun</span>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p id="res-age-months" class="text-3xl font-extrabold text-slate-800">0</p>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 block">Bulan</span>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p id="res-age-days" class="text-3xl font-extrabold text-slate-800">0</p>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 block">Hari</span>
+                </div>
+              </div>
+
+              <div class="p-4 bg-amber-50 rounded-2xl border border-amber-100/50 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="cake" class="w-5 h-5 text-amber-500"></i>
+                  <span class="text-xs font-bold text-amber-800 uppercase tracking-wide">Ulang Tahun Berikutnya</span>
+                </div>
+                <p id="res-age-next-birthday" class="text-xs font-bold text-amber-700">0 Hari Lagi</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= TAB 9 (NEW): TIP &split BILL ================= -->
+        <section id="tab-tip" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            <h4 class="text-xl font-bold text-slate-800">Kalkulator Tip & Patungan Makan</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 md:col-span-3">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Tagihan (Rp)</label>
+                <input type="number" id="tip-total-bill" value="150000" oninput="calcTipSplit()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Persen Tip (%)</label>
+                <input type="number" id="tip-percentage" value="10" oninput="calcTipSplit()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5 md:col-span-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jumlah Orang Patungan</label>
+                <input type="number" id="tip-people" value="3" oninput="calcTipSplit()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+            </div>
+
+            <!-- Panel Rincian Patungan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+              <div class="p-4 bg-brand-50/50 rounded-2xl border border-brand-100/40">
+                <span class="text-[10px] font-bold text-brand-600 uppercase tracking-wider">Total Tip Dibayar</span>
+                <p id="res-tip-amount" class="text-xl font-extrabold text-brand-600 mt-1">Rp 15.000</p>
+              </div>
+              <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/40">
+                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Bayar Per Orang (Patungan)</span>
+                <p id="res-tip-per-person" class="text-xl font-extrabold text-emerald-600 mt-1">Rp 55.000</p>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-150 sm:col-span-2">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-400 font-bold uppercase tracking-wider">Grand Total (Tagihan + Tip)</span>
+                  <span id="res-tip-grand-total" class="font-extrabold text-slate-700 text-base">Rp 165.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 10 (NEW): DOUBLE DISCOUNT ================= -->
+        <section id="tab-discount" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            <h4 class="text-xl font-bold text-slate-800">Kalkulator Diskon Ganda Belanja</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5 sm:col-span-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Harga Asli (Rp)</label>
+                <input type="number" id="disc-price" value="250000" oninput="calcDiscount()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Diskon Utama (%)</label>
+                <input type="number" id="disc-primary" value="50" oninput="calcDiscount()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Diskon Tambahan (%) (cth: +20%)</label>
+                <input type="number" id="disc-secondary" value="20" oninput="calcDiscount()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+              <div class="space-y-1.5 sm:col-span-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pajak Pertambahan Nilai / PPN (%)</label>
+                <input type="number" id="disc-tax" value="11" oninput="calcDiscount()" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+              <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-100/40">
+                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider">Total Kehematan</span>
+                <p id="res-disc-saved" class="text-xl font-extrabold text-rose-600 mt-1">Rp 150.000</p>
+              </div>
+              <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/40">
+                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Harga Akhir Belanja</span>
+                <p id="res-disc-final" class="text-xl font-extrabold text-emerald-600 mt-1">Rp 111.000</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 11 (NEW): BASE CONVERTER ================= -->
+        <section id="tab-base" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            <h4 class="text-xl font-bold text-slate-800">Programmer Base Converter</h4>
+            <p class="text-xs text-slate-400">Masukkan nilai di salah satu basis, sistem akan menyinkronkan seluruh basis bilangan lainnya secara langsung.</p>
+            
+            <div class="space-y-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Desimal (Dec - Base 10)</label>
+                <input type="text" id="base-dec" value="255" oninput="syncBaseConverter('dec')" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 font-semibold text-sm focus:outline-none focus:border-brand-500 mono-font text-slate-800">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Biner (Bin - Base 2)</label>
+                <input type="text" id="base-bin" value="11111111" oninput="syncBaseConverter('bin')" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 font-semibold text-sm focus:outline-none focus:border-brand-500 mono-font text-slate-800">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Oktal (Oct - Base 8)</label>
+                <input type="text" id="base-oct" value="377" oninput="syncBaseConverter('oct')" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 font-semibold text-sm focus:outline-none focus:border-brand-500 mono-font text-slate-800">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Heksadesimal (Hex - Base 16)</label>
+                <input type="text" id="base-hex" value="FF" oninput="syncBaseConverter('hex')" class="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 font-semibold text-sm focus:outline-none focus:border-brand-500 mono-font text-slate-800">
+              </div>
+            </div>
+            <div id="base-error-msg" class="text-xs text-rose-500 font-medium hidden">Format input yang dimasukkan tidak valid untuk basis tersebut!</div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 12 (NEW): GPA CALCULATOR ================= -->
+        <section id="tab-gpa" class="tab-content hidden animate-fade-in">
+          <div class="max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 class="text-xl font-bold text-slate-800">Kalkulator IPK Akademik</h4>
+                <p class="text-xs text-slate-400">Atur SKS dan perolehan nilai untuk mengalkulasikan Indeks Prestasi Kumulatif Anda.</p>
+              </div>
+              <button onclick="addGpaRow()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Matkul
+              </button>
+            </div>
+
+            <!-- List Baris Matkul -->
+            <div id="gpa-rows-container" class="space-y-3">
+              <!-- Baris-baris matkul akan ditambahkan dinamis oleh JS -->
+            </div>
+
+            <!-- Hasil Hitungan IPK -->
+            <div class="p-6 bg-slate-50 border border-slate-150 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-6">
+              <div class="text-center sm:text-left space-y-1">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Indeks Prestasi Kumulatif (IPK)</span>
+                <p id="res-gpa-score" class="text-4xl font-extrabold text-brand-500">4.00</p>
+              </div>
+              <div class="text-center sm:text-left text-xs text-slate-500 max-w-xs leading-relaxed">
+                Total SKS terhitung: <span id="res-gpa-sks" class="font-bold text-slate-700">0</span> SKS. <br>
+                Matkul Lulus/Terdata: <span id="res-gpa-count" class="font-bold text-slate-700">0</span> mata kuliah.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 13 (NEW): PASSWORD GENERATOR ================= -->
+        <section id="tab-password" class="tab-content hidden animate-fade-in">
+          <div class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            <h4 class="text-xl font-bold text-slate-800">Generator Password Aman & Tangguh</h4>
+            
+            <!-- Hasil Password -->
+            <div class="relative bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between shadow-inner overflow-hidden">
+              <span id="pass-output" class="font-bold tracking-wider truncate mono-font text-base selection:bg-brand-500 select-all pr-12">Pas$w0rd_Se-cure!</span>
+              <button onclick="copyPasswordToClipboard()" class="absolute right-3 p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all" title="Salin Password">
+                <i data-lucide="copy" id="pass-copy-icon" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div id="pass-strength-meter" class="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
+              <div id="pass-strength-bar" class="bg-red-500 h-full transition-all duration-300" style="width: 25%;"></div>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400 font-semibold">Tingkat Kekuatan:</span>
+              <span id="pass-strength-text" class="font-bold text-red-500">Lemah</span>
+            </div>
+
+            <!-- Konfigurasi -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs font-bold text-slate-500">
+                  <span>Panjang Karakter</span>
+                  <span id="pass-length-val">12</span>
+                </div>
+                <input type="range" id="pass-length" min="8" max="32" value="12" oninput="updatePassLengthVal()" class="w-full accent-brand-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <label class="flex items-center gap-3 cursor-pointer p-3 bg-slate-50 border border-slate-100 hover:border-brand-500/20 rounded-xl transition-all">
+                  <input type="checkbox" id="pass-upper" checked onchange="generateSecurePassword()" class="rounded text-brand-500 w-4 h-4">
+                  <span class="text-xs font-semibold text-slate-700">Huruf Besar (A-Z)</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer p-3 bg-slate-50 border border-slate-100 hover:border-brand-500/20 rounded-xl transition-all">
+                  <input type="checkbox" id="pass-lower" checked onchange="generateSecurePassword()" class="rounded text-brand-500 w-4 h-4">
+                  <span class="text-xs font-semibold text-slate-700">Huruf Kecil (a-z)</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer p-3 bg-slate-50 border border-slate-100 hover:border-brand-500/20 rounded-xl transition-all">
+                  <input type="checkbox" id="pass-nums" checked onchange="generateSecurePassword()" class="rounded text-brand-500 w-4 h-4">
+                  <span class="text-xs font-semibold text-slate-700">Angka (0-9)</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer p-3 bg-slate-50 border border-slate-100 hover:border-brand-500/20 rounded-xl transition-all">
+                  <input type="checkbox" id="pass-symbols" checked onchange="generateSecurePassword()" class="rounded text-brand-500 w-4 h-4">
+                  <span class="text-xs font-semibold text-slate-700">Simbol (!@#$%)</span>
+                </label>
+              </div>
+
+              <button onclick="generateSecurePassword()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/10 transition-all">Bangkitkan Password</button>
+            </div>
+            
+            <!-- Toast salin sukses kustom -->
+            <div id="pass-toast" class="hidden text-xs bg-emerald-50 text-emerald-600 border border-emerald-100 p-3 rounded-xl flex items-center gap-2 animate-fade-in">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>Kata sandi disalin ke papan klip!</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 8: MATH QUIZ GAME ================= -->
+        <section id="tab-quiz" class="tab-content hidden animate-fade-in">
+          <div class="max-w-md mx-auto bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-xl space-y-6">
+            
+            <!-- Layar Memulai -->
+            <div id="quiz-start-screen" class="text-center space-y-5 py-6">
+              <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-3xl flex items-center justify-center mx-auto shadow-md">
+                <i data-lucide="trophy" class="w-8 h-8"></i>
+              </div>
+              <div>
+                <h4 class="text-xl font-bold text-slate-800">Uji Kecepatan Berhitung!</h4>
+                <p class="text-xs text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">Jawab tantangan matematika acak sebanyak-banyaknya dalam waktu 30 detik. Kumpulkan skor setinggi mungkin!</p>
+              </div>
+              <button onclick="startQuizGame()" class="px-8 py-3.5 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold tracking-wider uppercase shadow-lg shadow-brand-500/20 transition-all">Mulai Game</button>
+            </div>
+
+            <!-- Layar Bermain -->
+            <div id="quiz-play-screen" class="hidden space-y-6">
+              <!-- Bar Status Kuis -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400 font-semibold">Waktu Sisa:</span>
+                  <span id="quiz-timer" class="text-sm font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg">30s</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400 font-semibold">Skor Saat Ini:</span>
+                  <span id="quiz-score" class="text-sm font-bold text-emerald-500 bg-emerald-50 px-2.5 py-1 rounded-lg">0</span>
+                </div>
+              </div>
+
+              <!-- Kotak Soal -->
+              <div class="bg-slate-900 rounded-2xl p-8 text-center text-white shadow-inner relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.3),transparent)]"></div>
+                <div id="quiz-question" class="text-3xl font-extrabold tracking-widest mono-font relative z-10">7 × 8</div>
+              </div>
+
+              <!-- Opsi Jawaban (Grid) -->
+              <div id="quiz-options" class="grid grid-cols-2 gap-3">
+                <!-- Dijerat otomatis oleh JS -->
+              </div>
+            </div>
+
+            <!-- Layar Berakhir -->
+            <div id="quiz-end-screen" class="hidden text-center space-y-6 py-4">
+              <div class="w-14 h-14 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <i data-lucide="check-circle" class="w-8 h-8"></i>
+              </div>
+              <div>
+                <h4 class="text-xl font-bold text-slate-800">Waktu Habis!</h4>
+                <p class="text-xs text-slate-400 mt-2">Permainan selesai. Berikut pencapaian Anda sesi ini:</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Skor Didapat</span>
+                  <span id="quiz-final-score" class="text-2xl font-bold text-slate-800">0</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Skor Tertinggi</span>
+                  <span id="quiz-high-score" class="text-2xl font-bold text-slate-800">0</span>
+                </div>
+              </div>
+
+              <div class="flex gap-3">
+                <button onclick="startQuizGame()" class="flex-1 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold tracking-wider uppercase shadow-md shadow-brand-500/10 transition-all">Main Lagi</button>
+                <button onclick="switchTab('dashboard')" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold tracking-wider uppercase transition-all">Kembali</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // --- STATE MANAJEMEN GLOBAL ---
+    let totalCalculations = 0;
+    let highQuizScore = 0;
+    let selectedTheme = 'light';
+    let isSoundOn = true;
+
+    // Riwayat Hitung
+    let calculationHistory = [];
+
+    // --- SOUND EFFECTS (Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playClickSound(freq = 440, type = 'sine', duration = 0.08) {
+      if (!isSoundOn) return;
+      try {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        console.warn('Audio error:', err);
+      }
+    }
+
+    function playTap() { playClickSound(600, 'triangle', 0.05); }
+    function playOperation() { playClickSound(800, 'sine', 0.1); }
+    function playSuccess() { playClickSound(523.25, 'sine', 0.15); }
+    function playError() { playClickSound(180, 'sawtooth', 0.2); }
+
+    // --- SIDEBAR TOGGLE ---
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('-translate-x-full');
+    }
+
+    // --- SISTEM TEMA ---
+    function toggleThemeDropdown() {
+      const dropdown = document.getElementById('theme-dropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', function(e) {
+      const themeBtn = document.getElementById('theme-btn');
+      const dropdown = document.getElementById('theme-dropdown');
+      if (themeBtn && !themeBtn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function setTheme(theme) {
+      selectedTheme = theme;
+      const body = document.getElementById('root-body');
+      const statTheme = document.getElementById('stat-active-theme');
+      
+      body.className = "h-full transition-colors duration-300 overflow-x-hidden antialiased selection:bg-brand-500 selection:text-white";
+      
+      if (theme === 'light') {
+        body.classList.add('bg-slate-50', 'text-slate-800');
+        statTheme.innerText = 'Putih';
+      } else if (theme === 'dark') {
+        body.classList.add('bg-slate-950', 'text-slate-100', 'dark');
+        statTheme.innerText = 'Gelap (Amoled)';
+      } else if (theme === 'pastel') {
+        body.classList.add('bg-rose-50/50', 'text-slate-700');
+        statTheme.innerText = 'Pastel';
+      } else if (theme === 'emerald') {
+        body.classList.add('bg-emerald-950', 'text-emerald-100', 'dark');
+        statTheme.innerText = 'Cyber Forest';
+      }
+      
+      document.getElementById('theme-dropdown').classList.add('hidden');
+      playTap();
+    }
+
+    // --- TOGGLE SUARA ---
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      const soundIcon = document.getElementById('sound-icon');
+      if (isSoundOn) {
+        soundIcon.setAttribute('data-lucide', 'volume-2');
+        soundIcon.className = "w-4 h-4 text-emerald-500";
+        playTap();
+      } else {
+        soundIcon.setAttribute('data-lucide', 'volume-x');
+        soundIcon.className = "w-4 h-4 text-rose-500";
+      }
+      lucide.createIcons();
+    }
+
+    // --- NAVIGASI TAB ---
+    function switchTab(tabId) {
+      playTap();
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+        tab.classList.remove('block');
+      });
+      const activeTab = document.getElementById(`tab-${tabId}`);
+      if (activeTab) {
+        activeTab.classList.remove('hidden');
+        activeTab.classList.add('block');
+      }
+
+      document.querySelectorAll('.sidebar-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-500', 'text-white', 'hover:bg-brand-600', 'shadow-md', 'shadow-brand-500/10');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+      });
+
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+        activeBtn.classList.add('bg-brand-500', 'text-white', 'hover:bg-brand-600', 'shadow-md', 'shadow-brand-500/10');
+      }
+
+      const titles = {
+        'dashboard': 'Dashboard Utama',
+        'standard': 'Kalkulator Standar',
+        'scientific': 'Kalkulator Sains & Aljabar',
+        'converter': 'Konverter Satuan',
+        'financial': 'Investasi & Kredit',
+        'health': 'Analisis BMI Sehat',
+        'age': 'Hitung Umur',
+        'tip': 'Tip & Patungan',
+        'discount': 'Kalkulator Belanja',
+        'base': 'Basis Bilangan',
+        'gpa': 'Akademik IPK',
+        'password': 'Kata Sandi Aman',
+        'quiz': 'Kuis Asah Otak'
+      };
+      document.getElementById('breadcrumb-active').innerText = titles[tabId] || 'Aplikasi';
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+        sidebar.classList.add('-translate-x-full');
+      }
+
+      // Inisialisasi awal khusus tab
+      if (tabId === 'converter') {
+        initConverter();
+      }
+      if (tabId === 'age') {
+        document.getElementById('age-target-date').valueAsDate = new Date();
+      }
+      if (tabId === 'tip') {
+        calcTipSplit();
+      }
+      if (tabId === 'discount') {
+        calcDiscount();
+      }
+      if (tabId === 'base') {
+        syncBaseConverter('dec');
+      }
+      if (tabId === 'gpa') {
+        initGpa();
+      }
+      if (tabId === 'password') {
+        generateSecurePassword();
+      }
+    }
+
+
+    // ================= KALKULATOR STANDAR =================
+    let stdExpr = "";
+    let stdCurrentValue = "0";
+    let stdDisplay = document.getElementById('standard-display');
+    let stdExprDisplay = document.getElementById('standard-expression');
+
+    function updateStdDisplay() {
+      stdDisplay.innerText = stdCurrentValue;
+      stdExprDisplay.innerText = stdExpr;
+    }
+
+    function pressStd(key) {
+      if (key === 'C') {
+        playTap();
+        stdExpr = "";
+        stdCurrentValue = "0";
+      } else if (key === 'backspace') {
+        playTap();
+        if (stdCurrentValue.length > 1) {
+          stdCurrentValue = stdCurrentValue.slice(0, -1);
+        } else {
+          stdCurrentValue = "0";
+        }
+      } else if (['+', '-', '*', '/'].includes(key)) {
+        playOperation();
+        if (stdCurrentValue !== "0") {
+          stdExpr += stdCurrentValue + " " + key + " ";
+          stdCurrentValue = "0";
+        }
+      } else if (key === '=') {
+        playSuccess();
+        if (stdExpr !== "") {
+          stdExpr += stdCurrentValue;
+          try {
+            let cleanExpr = stdExpr.replace(/[^0-9\+\-\*\/\.\s]/g, '');
+            let result = Function(`"use strict"; return (${cleanExpr})`)();
+            if (result % 1 !== 0) {
+              result = parseFloat(result.toFixed(8));
+            }
+            addHistoryRecord(stdExpr, result);
+            stdCurrentValue = String(result);
+            stdExpr = "";
+            incrementSessionHits();
+          } catch (e) {
+            playError();
+            stdCurrentValue = "Error";
+          }
+        }
+      } else if (key === '.') {
+        playTap();
+        if (!stdCurrentValue.includes('.')) {
+          stdCurrentValue += '.';
+        }
+      } else {
+        playTap();
+        if (stdCurrentValue === "0" || stdCurrentValue === "Error") {
+          stdCurrentValue = key;
+        } else {
+          stdCurrentValue += key;
+        }
+      }
+      updateStdDisplay();
+    }
+
+    function incrementSessionHits() {
+      totalCalculations++;
+      document.getElementById('stat-total-calc').innerText = totalCalculations;
+    }
+
+    function addHistoryRecord(expr, result) {
+      calculationHistory.unshift({ expr, result });
+      if (calculationHistory.length > 30) calculationHistory.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      if (calculationHistory.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat perhitungan.</p>';
+        return;
+      }
+      container.innerHTML = calculationHistory.map((item, idx) => `
+        <div onclick="restoreHistory(${idx})" class="group cursor-pointer p-3 bg-slate-50 hover:bg-brand-50 border border-slate-100 rounded-xl transition-all">
+          <p class="text-xs text-slate-400 group-hover:text-brand-400 truncate mono-font">${item.expr}</p>
+          <p class="text-sm font-bold text-slate-700 group-hover:text-brand-600 mt-1 mono-font">= ${item.result}</p>
+        </div>
+      `).join('');
+    }
+
+    function restoreHistory(idx) {
+      const record = calculationHistory[idx];
+      if (record) {
+        stdCurrentValue = String(record.result);
+        stdExpr = "";
+        updateStdDisplay();
+        playTap();
+      }
+    }
+
+    function clearHistory() {
+      playTap();
+      calculationHistory = [];
+      renderHistory();
+    }
+
+
+    // ================= KALKULATOR SCIENTIFIC (ILMIAH) =================
+    let sciExpr = "";
+    let sciCurrentValue = "0";
+    let sciAngleMode = "DEG";
+    let sciDisplay = document.getElementById('sci-display');
+    let sciExprDisplay = document.getElementById('sci-expression');
+
+    function toggleAngleMode() {
+      playTap();
+      sciAngleMode = sciAngleMode === "DEG" ? "RAD" : "DEG";
+      document.getElementById('angle-mode-badge').innerText = sciAngleMode;
+    }
+
+    function updateSciDisplay() {
+      sciDisplay.innerText = sciCurrentValue;
+      sciExprDisplay.innerText = sciExpr;
+    }
+
+    function pressSci(key) {
+      if (key === 'C') {
+        playTap();
+        sciExpr = "";
+        sciCurrentValue = "0";
+      } else if (key === 'backspace') {
+        playTap();
+        if (sciCurrentValue.length > 1) {
+          sciCurrentValue = sciCurrentValue.slice(0, -1);
+        } else {
+          sciCurrentValue = "0";
+        }
+      } else if (['+', '-', '*', '/', '^'].includes(key)) {
+        playOperation();
+        let op = key === '^' ? '**' : key;
+        if (sciCurrentValue !== "0") {
+          sciExpr += sciCurrentValue + " " + op + " ";
+          sciCurrentValue = "0";
+        }
+      } else if (key === '=') {
+        playSuccess();
+        if (sciExpr !== "" || sciCurrentValue !== "0") {
+          sciExpr += sciCurrentValue;
+          try {
+            let cleanExpr = sciExpr.replace(/[^0-9\+\-\*\/\.\s\(\)\*]/g, '');
+            let result = Function(`"use strict"; return (${cleanExpr})`)();
+            if (result % 1 !== 0) {
+              result = parseFloat(result.toFixed(8));
+            }
+            sciCurrentValue = String(result);
+            sciExpr = "";
+            incrementSessionHits();
+          } catch (e) {
+            playError();
+            sciCurrentValue = "Error";
+          }
+        }
+      } else if (['sin', 'cos', 'tan', 'log', 'ln', 'sqrt'].includes(key)) {
+        playOperation();
+        let val = parseFloat(sciCurrentValue);
+        let result = 0;
+        try {
+          if (key === 'sin') {
+            let angle = sciAngleMode === "DEG" ? val * (Math.PI / 180) : val;
+            result = Math.sin(angle);
+          } else if (key === 'cos') {
+            let angle = sciAngleMode === "DEG" ? val * (Math.PI / 180) : val;
+            result = Math.cos(angle);
+          } else if (key === 'tan') {
+            let angle = sciAngleMode === "DEG" ? val * (Math.PI / 180) : val;
+            result = Math.tan(angle);
+          } else if (key === 'log') {
+            result = Math.log10(val);
+          } else if (key === 'ln') {
+            result = Math.log(val);
+          } else if (key === 'sqrt') {
+            result = Math.sqrt(val);
+          }
+          if (result % 1 !== 0) {
+            result = parseFloat(result.toFixed(8));
+          }
+          sciCurrentValue = String(result);
+        } catch (err) {
+          playError();
+          sciCurrentValue = "Error";
+        }
+      } else if (key === 'pi') {
+        playTap();
+        sciCurrentValue = String(Math.PI.toFixed(8));
+      } else if (key === 'e') {
+        playTap();
+        sciCurrentValue = String(Math.E.toFixed(8));
+      } else if (key === '(' || key === ')') {
+        playTap();
+        if (sciCurrentValue !== "0") {
+          sciExpr += sciCurrentValue + " " + key + " ";
+          sciCurrentValue = "0";
+        } else {
+          sciExpr += key + " ";
+        }
+      } else if (key === '.') {
+        playTap();
+        if (!sciCurrentValue.includes('.')) {
+          sciCurrentValue += '.';
+        }
+      } else {
+        playTap();
+        if (sciCurrentValue === "0" || sciCurrentValue === "Error") {
+          sciCurrentValue = key;
+        } else {
+          sciCurrentValue += key;
+        }
+      }
+      updateSciDisplay();
+    }
+
+
+    // ================= KONVERTER UNIT =================
+    let currentConvCategory = "length";
+
+    function setConvCategory(cat) {
+      playTap();
+      currentConvCategory = cat;
+      document.querySelectorAll('.conv-cat-btn').forEach(btn => {
+        btn.classList.remove('border-brand-500/10', 'bg-brand-50', 'text-brand-600');
+        btn.classList.add('border-slate-100', 'text-slate-600');
+      });
+      document.getElementById(`btn-conv-${cat}`).classList.add('border-brand-500/10', 'bg-brand-50', 'text-brand-600');
+      initConverter();
+    }
+
+    function initConverter() {
+      const catData = convData[currentConvCategory];
+      const fromSelect = document.getElementById('conv-from-unit');
+      const toSelect = document.getElementById('conv-to-unit');
+      fromSelect.innerHTML = "";
+      toSelect.innerHTML = "";
+      Object.keys(catData.units).forEach((u, index) => {
+        let opt1 = document.createElement('option');
+        opt1.value = u;
+        opt1.innerText = catData.units[u];
+        fromSelect.appendChild(opt1);
+
+        let opt2 = document.createElement('option');
+        opt2.value = u;
+        opt2.innerText = catData.units[u];
+        if (index === 1) opt2.selected = true;
+        toSelect.appendChild(opt2);
+      });
+      runConversion();
+    }
+
+    function runConversion() {
+      const fromUnit = document.getElementById('conv-from-unit').value;
+      const toUnit = document.getElementById('conv-to-unit').value;
+      const fromVal = parseFloat(document.getElementById('conv-from-value').value) || 0;
+      const catData = convData[currentConvCategory];
+      let result = catData.formula(fromVal, fromUnit, toUnit);
+      if (result % 1 !== 0) {
+        result = parseFloat(result.toFixed(6));
+      }
+      document.getElementById('conv-to-value').innerText = result;
+
+      let formulaDesc = "";
+      if (currentConvCategory === 'length') {
+        formulaDesc = `Menggunakan basis Meter. 1 ${catData.units[fromUnit]} dikonversikan ke ${catData.units[toUnit]} menggunakan koefisien presisi standar SI.`;
+      } else if (currentConvCategory === 'temp') {
+        formulaDesc = `Rumus konversi suhu: Celsius basis utama. Konversi antarsuhu dikalibrasi sesuai skala rasio standar global (Fahrenheit & Kelvin).`;
+      } else {
+        formulaDesc = `Konversi otomatis ${catData.units[fromUnit]} ke ${catData.units[toUnit]} dihitung seketika menggunakan rasio matematika eksak.`;
+      }
+      document.getElementById('conv-formula-desc').innerText = formulaDesc;
+    }
+
+
+    // ================= FITUR FINANSIAL =================
+    let currentFinSubTab = "compound";
+
+    function switchFinSubTab(subTab) {
+      playTap();
+      currentFinSubTab = subTab;
+      document.querySelectorAll('.fin-subtab-btn').forEach(btn => {
+        btn.classList.remove('border-brand-500', 'text-brand-600');
+        btn.classList.add('border-transparent', 'text-slate-400', 'hover:text-slate-600');
+      });
+      
+      if (subTab === 'compound') {
+        document.getElementById('btn-fin-comp').classList.add('border-brand-500', 'text-brand-600');
+        document.getElementById('fin-compound-panel').classList.remove('hidden');
+        document.getElementById('fin-loan-panel').classList.add('hidden');
+      } else {
+        document.getElementById('btn-fin-loan').classList.add('border-brand-500', 'text-brand-600');
+        document.getElementById('fin-compound-panel').classList.add('hidden');
+        document.getElementById('fin-loan-panel').classList.remove('hidden');
+      }
+    }
+
+    function formatRupiah(value) {
+      return "Rp " + Math.round(value).toLocaleString('id-ID');
+    }
+
+    function calcCompound() {
+      playSuccess();
+      let P = parseFloat(document.getElementById('fin-comp-principal').value) || 0;
+      let r = (parseFloat(document.getElementById('fin-comp-rate').value) || 0) / 100;
+      let t = parseFloat(document.getElementById('fin-comp-years').value) || 0;
+      let n = parseInt(document.getElementById('fin-comp-frequency').value) || 12;
+
+      let A = P * Math.pow((1 + r/n), (n * t));
+      let interest = A - P;
+
+      document.getElementById('res-comp-total').innerText = formatRupiah(A);
+      document.getElementById('res-comp-interest').innerText = formatRupiah(interest);
+      document.getElementById('res-comp-explanation').innerText = `Investasi awal Anda sebesar ${formatRupiah(P)} berkembang menjadi ${formatRupiah(A)} setelah ${t} tahun dengan suku bunga ${r*100}% per tahun yang diakumulasikan setiap bulannya. Total keuntungan murni adalah ${formatRupiah(interest)}.`;
+    }
+
+    function calcLoan() {
+      playSuccess();
+      let principal = parseFloat(document.getElementById('fin-loan-amount').value) || 0;
+      let annualRate = (parseFloat(document.getElementById('fin-loan-rate').value) || 0) / 100;
+      let months = parseInt(document.getElementById('fin-loan-months').value) || 1;
+
+      let monthlyRate = annualRate / 12;
+      let monthlyPayment = 0;
+      if (monthlyRate > 0) {
+        monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+      } else {
+        monthlyPayment = principal / months;
+      }
+
+      let grandTotal = monthlyPayment * months;
+      let totalInterest = grandTotal - principal;
+
+      document.getElementById('res-loan-monthly').innerText = formatRupiah(monthlyPayment);
+      document.getElementById('res-loan-total-interest').innerText = formatRupiah(totalInterest);
+      document.getElementById('res-loan-grand-total').innerText = formatRupiah(grandTotal);
+    }
+
+
+    // ================= FITUR KESEHATAN (BMI) =================
+    let selectedBmiGender = "male";
+
+    function setBmiGender(gender) {
+      playTap();
+      selectedBmiGender = gender;
+      const btnMale = document.getElementById('bmi-gender-male');
+      const btnFemale = document.getElementById('bmi-gender-female');
+      
+      btnMale.className = "py-2.5 rounded-xl border text-xs font-semibold transition-all " + 
+        (gender === 'male' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-slate-100 text-slate-600');
+      btnFemale.className = "py-2.5 rounded-xl border text-xs font-semibold transition-all " + 
+        (gender === 'female' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-slate-100 text-slate-600');
+    }
+
+    function calcBmi() {
+      playSuccess();
+      let hCm = parseFloat(document.getElementById('bmi-height').value) || 0;
+      let wKg = parseFloat(document.getElementById('bmi-weight').value) || 0;
+
+      if (hCm <= 0 || wKg <= 0) {
+        playError();
+        return;
+      }
+
+      let hM = hCm / 100;
+      let bmi = wKg / (hM * hM);
+      bmi = parseFloat(bmi.toFixed(1));
+      document.getElementById('res-bmi-score').innerText = bmi;
+
+      let status = "Normal (Sehat)";
+      let cardBg = "#ecfdf5";
+      let cardBorder = "#d1fae5";
+      let textCol = "#059669";
+
+      if (bmi < 18.5) {
+        status = "Kekurangan Berat Badan";
+        cardBg = "#f0f9ff";
+        cardBorder = "#e0f2fe";
+        textCol = "#0284c7";
+      } else if (bmi >= 18.5 && bmi < 25) {
+        status = "Normal (Sangat Sehat)";
+        cardBg = "#ecfdf5";
+        cardBorder = "#d1fae5";
+        textCol = "#059669";
+      } else if (bmi >= 25 && bmi < 30) {
+        status = "Kelebihan Berat Badan";
+        cardBg = "#fffbeb";
+        cardBorder = "#fef3c7";
+        textCol = "#d97706";
+      } else {
+        status = "Obesitas";
+        cardBg = "#fef2f2";
+        cardBorder = "#fee2e2";
+        textCol = "#dc2626";
+      }
+
+      const statusCard = document.getElementById('res-bmi-status-card');
+      const statusTitle = document.getElementById('res-bmi-status-title');
+      const statusText = document.getElementById('res-bmi-status');
+
+      statusCard.style.backgroundColor = cardBg;
+      statusCard.style.borderColor = cardBorder;
+      statusTitle.style.color = textCol;
+      statusText.style.color = textCol;
+      statusText.innerText = status;
+
+      let waterNeeds = (wKg * 35) / 1000;
+      waterNeeds = parseFloat(waterNeeds.toFixed(1));
+      document.getElementById('res-bmi-water').innerText = `Berdasarkan berat badan ${wKg} kg, kebutuhan cairan minimal harian Anda adalah sekitar ${waterNeeds} Liter air putih untuk menjaga hidrasi sel sel tubuh Anda secara optimal.`;
+    }
+
+
+    // ================= FITUR UMUR =================
+    function calcAge() {
+      playSuccess();
+      const birthInput = document.getElementById('age-birth-date').value;
+      const targetInput = document.getElementById('age-target-date').value;
+
+      if (!birthInput || !targetInput) return;
+
+      const birthDate = new Date(birthInput);
+      const targetDate = new Date(targetInput);
+
+      if (targetDate < birthDate) {
+        playError();
+        return;
+      }
+
+      let years = targetDate.getFullYear() - birthDate.getFullYear();
+      let months = targetDate.getMonth() - birthDate.getMonth();
+      let days = targetDate.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+        let prevMonth = new Date(targetDate.getFullYear(), targetDate.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      document.getElementById('res-age-years').innerText = years;
+      document.getElementById('res-age-months').innerText = months;
+      document.getElementById('res-age-days').innerText = days;
+
+      let nextBday = new Date(targetDate.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+      if (nextBday < targetDate) {
+        nextBday.setFullYear(targetDate.getFullYear() + 1);
+      }
+      
+      const diffTime = Math.abs(nextBday - targetDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      document.getElementById('res-age-next-birthday').innerText = diffDays === 365 || diffDays === 0 ? "Hari ini Ulang Tahunmu! 🎉" : `${diffDays} Hari Lagi`;
+    }
+
+
+    // ================= NEW FEATURE 1: TIP & BILL SPLITTER =================
+    function calcTipSplit() {
+      const totalBill = parseFloat(document.getElementById('tip-total-bill').value) || 0;
+      const tipPercent = parseFloat(document.getElementById('tip-percentage').value) || 0;
+      const people = parseInt(document.getElementById('tip-people').value) || 1;
+
+      if (people <= 0) return;
+
+      const tipAmount = totalBill * (tipPercent / 100);
+      const grandTotal = totalBill + tipAmount;
+      const perPerson = grandTotal / people;
+
+      document.getElementById('res-tip-amount').innerText = formatRupiah(tipAmount);
+      document.getElementById('res-tip-per-person').innerText = formatRupiah(perPerson);
+      document.getElementById('res-tip-grand-total').innerText = formatRupiah(grandTotal);
+    }
+
+
+    // ================= NEW FEATURE 2: DOUBLE DISCOUNT =================
+    function calcDiscount() {
+      const originalPrice = parseFloat(document.getElementById('disc-price').value) || 0;
+      const primaryDisc = parseFloat(document.getElementById('disc-primary').value) || 0;
+      const secondaryDisc = parseFloat(document.getElementById('disc-secondary').value) || 0;
+      const taxPercent = parseFloat(document.getElementById('disc-tax').value) || 0;
+
+      // Hitung Diskon Pertama
+      const afterFirstDisc = originalPrice - (originalPrice * (primaryDisc / 100));
+      // Hitung Diskon Kedua dari harga setelah diskon pertama
+      const afterSecondDisc = afterFirstDisc - (afterFirstDisc * (secondaryDisc / 100));
+      // Tambah Pajak
+      const taxAmount = afterSecondDisc * (taxPercent / 100);
+      const finalPrice = afterSecondDisc + taxAmount;
+      const totalSaved = originalPrice - afterSecondDisc;
+
+      document.getElementById('res-disc-saved').innerText = formatRupiah(totalSaved);
+      document.getElementById('res-disc-final').innerText = formatRupiah(finalPrice);
+    }
+
+
+    // ================= NEW FEATURE 3: BASE CONVERTER =================
+    function syncBaseConverter(activeBase) {
+      const errorMsg = document.getElementById('base-error-msg');
+      errorMsg.classList.add('hidden');
+
+      const decInput = document.getElementById('base-dec');
+      const binInput = document.getElementById('base-bin');
+      const octInput = document.getElementById('base-oct');
+      const hexInput = document.getElementById('base-hex');
+
+      let decimalValue = 0;
+      let isValid = true;
+
+      try {
+        if (activeBase === 'dec') {
+          const val = decInput.value.trim();
+          if (val === '') { decimalValue = 0; }
+          else if (/^\d+$/.test(val)) { decimalValue = parseInt(val, 10); }
+          else { isValid = false; }
+        } else if (activeBase === 'bin') {
+          const val = binInput.value.trim();
+          if (val === '') { decimalValue = 0; }
+          else if (/^[01]+$/.test(val)) { decimalValue = parseInt(val, 2); }
+          else { isValid = false; }
+        } else if (activeBase === 'oct') {
+          const val = octInput.value.trim();
+          if (val === '') { decimalValue = 0; }
+          else if (/^[0-7]+$/.test(val)) { decimalValue = parseInt(val, 8); }
+          else { isValid = false; }
+        } else if (activeBase === 'hex') {
+          const val = hexInput.value.trim();
+          if (val === '') { decimalValue = 0; }
+          else if (/^[0-9a-fA-F]+$/.test(val)) { decimalValue = parseInt(val, 16); }
+          else { isValid = false; }
+        }
+
+        if (!isValid || isNaN(decimalValue)) {
+          errorMsg.classList.remove('hidden');
+          return;
+        }
+
+        // Sinkronkan basis data lainnya
+        if (activeBase !== 'dec') decInput.value = decimalValue.toString(10);
+        if (activeBase !== 'bin') binInput.value = decimalValue.toString(2);
+        if (activeBase !== 'oct') octInput.value = decimalValue.toString(8);
+        if (activeBase !== 'hex') hexInput.value = decimalValue.toString(16).toUpperCase();
+      } catch (err) {
+        errorMsg.classList.remove('hidden');
+      }
+    }
+
+
+    // ================= NEW FEATURE 4: GPA/IPK CALCULATOR =================
+    let gpaRowId = 0;
+    
+    function initGpa() {
+      const container = document.getElementById('gpa-rows-container');
+      if (container.children.length === 0) {
+        container.innerHTML = "";
+        // Tambahkan 3 baris default
+        addGpaRow();
+        addGpaRow();
+        addGpaRow();
+      }
+    }
+
+    function addGpaRow() {
+      playTap();
+      gpaRowId++;
+      const container = document.getElementById('gpa-rows-container');
+      const rowDiv = document.createElement('div');
+      rowDiv.id = `gpa-row-${gpaRowId}`;
+      rowDiv.className = "flex flex-col sm:flex-row gap-3 items-center bg-slate-50 p-3 rounded-2xl border border-slate-100 animate-fade-in";
+      
+      rowDiv.innerHTML = `
+        <div class="flex-1 w-full">
+          <input type="text" placeholder="Nama Mata Kuliah" class="w-full bg-white border border-slate-150 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-brand-500 font-semibold text-slate-700">
+        </div>
+        <div class="w-full sm:w-32">
+          <select onchange="calcGpaCumulative()" class="gpa-sks w-full bg-white border border-slate-150 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 font-bold text-slate-600">
+            <option value="1">1 SKS</option>
+            <option value="2">2 SKS</option>
+            <option value="3" selected>3 SKS</option>
+            <option value="4">4 SKS</option>
+            <option value="6">6 SKS</option>
+          </select>
+        </div>
+        <div class="w-full sm:w-32">
+          <select onchange="calcGpaCumulative()" class="gpa-grade w-full bg-white border border-slate-150 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500 font-bold text-slate-600">
+            <option value="4">A (4.00)</option>
+            <option value="3.5">AB (3.50)</option>
+            <option value="3">B (3.00)</option>
+            <option value="2.5">BC (2.50)</option>
+            <option value="2">C (2.00)</option>
+            <option value="1">D (1.00)</option>
+            <option value="0">E (0.00)</option>
+          </select>
+        </div>
+        <button onclick="removeGpaRow(${gpaRowId})" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      `;
+      container.appendChild(rowDiv);
+      lucide.createIcons();
+      calcGpaCumulative();
+    }
+
+    function removeGpaRow(id) {
+      playTap();
+      const row = document.getElementById(`gpa-row-${id}`);
+      if (row) {
+        row.remove();
+        calcGpaCumulative();
+      }
+    }
+
+    function calcGpaCumulative() {
+      const sksSelects = document.querySelectorAll('.gpa-sks');
+      const gradeSelects = document.querySelectorAll('.gpa-grade');
+
+      let totalSks = 0;
+      let totalPoints = 0;
+      let courseCount = 0;
+
+      for (let i = 0; i < sksSelects.length; i++) {
+        const sks = parseFloat(sksSelects[i].value) || 0;
+        const gradePoint = parseFloat(gradeSelects[i].value) || 0;
+        totalSks += sks;
+        totalPoints += (gradePoint * sks);
+        courseCount++;
+      }
+
+      let cumulativeGpa = 0;
+      if (totalSks > 0) {
+        cumulativeGpa = totalPoints / totalSks;
+      }
+
+      document.getElementById('res-gpa-score').innerText = cumulativeGpa.toFixed(2);
+      document.getElementById('res-gpa-sks').innerText = totalSks;
+      document.getElementById('res-gpa-count').innerText = courseCount;
+    }
+
+
+    // ================= NEW FEATURE 5: PASSWORD GENERATOR =================
+    function updatePassLengthVal() {
+      const len = document.getElementById('pass-length').value;
+      document.getElementById('pass-length-val').innerText = len;
+      generateSecurePassword();
+    }
+
+    function generateSecurePassword() {
+      const len = parseInt(document.getElementById('pass-length').value) || 12;
+      const upper = document.getElementById('pass-upper').checked;
+      const lower = document.getElementById('pass-lower').checked;
+      const nums = document.getElementById('pass-nums').checked;
+      const symbols = document.getElementById('pass-symbols').checked;
+
+      const uChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const lChars = "abcdefghijklmnopqrstuvwxyz";
+      const nChars = "0123456789";
+      const sChars = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+      let allowedPool = "";
+      if (upper) allowedPool += uChars;
+      if (lower) allowedPool += lChars;
+      if (nums) allowedPool += nChars;
+      if (symbols) allowedPool += sChars;
+
+      if (allowedPool === "") {
+        document.getElementById('pass-output').innerText = "[Pilih minimal 1 opsi]";
+        updatePasswordStrength("");
+        return;
+      }
+
+      let generated = "";
+      for (let i = 0; i < len; i++) {
+        const idx = Math.floor(Math.random() * allowedPool.length);
+        generated += allowedPool.charAt(idx);
+      }
+
+      document.getElementById('pass-output').innerText = generated;
+      updatePasswordStrength(generated);
+    }
+
+    function updatePasswordStrength(pass) {
+      const bar = document.getElementById('pass-strength-bar');
+      const text = document.getElementById('pass-strength-text');
+
+      if (!pass || pass.length === 0) {
+        bar.style.width = "0%";
+        text.innerText = "-";
+        return;
+      }
+
+      let score = 0;
+      if (pass.length >= 8) score++;
+      if (pass.length >= 12) score++;
+      if (/[A-Z]/.test(pass)) score++;
+      if (/[a-z]/.test(pass)) score++;
+      if (/[0-9]/.test(pass)) score++;
+      if (/[^A-Za-z0-9]/.test(pass)) score++;
+
+      // Score range 0-6 -> Konversikan ke meteran warna
+      if (score <= 2) {
+        bar.style.width = "25%";
+        bar.className = "bg-red-500 h-full transition-all duration-300";
+        text.innerText = "Sangat Lemah ⚠️";
+        text.className = "font-bold text-red-500";
+      } else if (score <= 4) {
+        bar.style.width = "50%";
+        bar.className = "bg-amber-500 h-full transition-all duration-300";
+        text.innerText = "Sedang 🛡️";
+        text.className = "font-bold text-amber-500";
+      } else if (score === 5) {
+        bar.style.width = "75%";
+        bar.className = "bg-blue-500 h-full transition-all duration-300";
+        text.innerText = "Kuat 💪";
+        text.className = "font-bold text-blue-500";
+      } else {
+        bar.style.width = "100%";
+        bar.className = "bg-emerald-500 h-full transition-all duration-300";
+        text.innerText = "Sangat Kuat 🔥";
+        text.className = "font-bold text-emerald-500";
+      }
+    }
+
+    function copyPasswordToClipboard() {
+      playSuccess();
+      const passText = document.getElementById('pass-output').innerText;
+      
+      // Menggunakan fallback execCommand untuk mengamankan batasan sandbox iFrame
+      const el = document.createElement('textarea');
+      el.value = passText;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+
+      const copyIcon = document.getElementById('pass-copy-icon');
+      copyIcon.setAttribute('data-lucide', 'check');
+      lucide.createIcons();
+
+      const toast = document.getElementById('pass-toast');
+      toast.classList.remove('hidden');
+
+      setTimeout(() => {
+        copyIcon.setAttribute('data-lucide', 'copy');
+        lucide.createIcons();
+        toast.classList.add('hidden');
+      }, 2000);
+    }
+
+
+    // ================= GAME KUIS =================
+    let quizScore = 0;
+    let quizTimer = 30;
+    let quizInterval = null;
+    let correctAnswer = 0;
+
+    function startQuizGame() {
+      playTap();
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-end-screen').classList.add('hidden');
+      document.getElementById('quiz-play-screen').classList.remove('hidden');
+
+      quizScore = 0;
+      quizTimer = 30;
+      document.getElementById('quiz-score').innerText = quizScore;
+      document.getElementById('quiz-timer').innerText = `${quizTimer}s`;
+
+      generateQuizQuestion();
+
+      if (quizInterval) clearInterval(quizInterval);
+      quizInterval = setInterval(() => {
+        quizTimer--;
+        document.getElementById('quiz-timer').innerText = `${quizTimer}s`;
+        if (quizTimer <= 0) {
+          endQuizGame();
+        }
+      }, 1000);
+    }
+
+    function generateQuizQuestion() {
+      const opType = Math.floor(Math.random() * 3) + 1;
+      let num1 = 0;
+      let num2 = 0;
+      let questionStr = "";
+      
+      if (opType === 1) {
+        num1 = Math.floor(Math.random() * 50) + 1;
+        num2 = Math.floor(Math.random() * 50) + 1;
+        correctAnswer = num1 + num2;
+        questionStr = `${num1} + ${num2}`;
+      } else if (opType === 2) {
+        num1 = Math.floor(Math.random() * 50) + 10;
+        num2 = Math.floor(Math.random() * num1) + 1;
+        correctAnswer = num1 - num2;
+        questionStr = `${num1} − ${num2}`;
+      } else {
+        num1 = Math.floor(Math.random() * 12) + 2;
+        num2 = Math.floor(Math.random() * 10) + 2;
+        correctAnswer = num1 * num2;
+        questionStr = `${num1} × ${num2}`;
+      }
+
+      document.getElementById('quiz-question').innerText = questionStr;
+
+      let options = [correctAnswer];
+      while (options.length < 4) {
+        let offset = Math.floor(Math.random() * 15) - 7;
+        let altAns = correctAnswer + offset;
+        if (altAns !== correctAnswer && altAns > 0 && !options.includes(altAns)) {
+          options.push(altAns);
+        }
+      }
+
+      options.sort(() => Math.random() - 0.5);
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = options.map(opt => `
+        <button onclick="checkQuizAnswer(${opt})" class="py-3.5 bg-slate-50 hover:bg-brand-50 text-slate-800 font-semibold rounded-2xl border border-slate-100 hover:border-brand-500/20 text-center transition-all shadow-sm">
+          ${opt}
+        </button>
+      `).join('');
+    }
+
+    function checkQuizAnswer(selected) {
+      if (selected === correctAnswer) {
+        playSuccess();
+        quizScore += 10;
+        document.getElementById('quiz-score').innerText = quizScore;
+        generateQuizQuestion();
+      } else {
+        playError();
+        quizTimer = Math.max(0, quizTimer - 3);
+        document.getElementById('quiz-timer').innerText = `${quizTimer}s`;
+        generateQuizQuestion();
+      }
+    }
+
+    function endQuizGame() {
+      if (quizInterval) clearInterval(quizInterval);
+      document.getElementById('quiz-play-screen').classList.add('hidden');
+      document.getElementById('quiz-end-screen').classList.remove('hidden');
+
+      document.getElementById('quiz-final-score').innerText = quizScore;
+      if (quizScore > highQuizScore) {
+        highQuizScore = quizScore;
+      }
+      document.getElementById('quiz-high-score').innerText = highQuizScore;
+      document.getElementById('stat-quiz-score').innerText = highQuizScore;
+    }
+
+
+    // ================= DATA KONVERTER =================
+    const convData = {
+      length: {
+        units: { m: "Meter", km: "Kilometer", cm: "Centimeter", inch: "Inci", ft: "Kaki" },
+        rates: { m: 1, km: 1000, cm: 0.01, inch: 0.0254, ft: 0.3048 },
+        formula: (v, from, to) => {
+          let vInMeter = v * convData.length.rates[from];
+          return vInMeter / convData.length.rates[to];
+        }
+      },
+      weight: {
+        units: { kg: "Kilogram", g: "Gram", lb: "Pound (Pon)", oz: "Ounce" },
+        rates: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.02834952 },
+        formula: (v, from, to) => {
+          let vInKg = v * convData.weight.rates[from];
+          return vInKg / convData.weight.rates[to];
+        }
+      },
+      temp: {
+        units: { c: "Celsius", f: "Fahrenheit", k: "Kelvin" },
+        formula: (v, from, to) => {
+          if (from === to) return v;
+          let tempInC = v;
+          if (from === 'f') tempInC = (v - 32) * 5/9;
+          if (from === 'k') tempInC = v - 273.15;
+          
+          if (to === 'c') return tempInC;
+          if (to === 'f') return (tempInC * 9/5) + 32;
+          if (to === 'k') return tempInC + 273.15;
+          return v;
+        }
+      },
+      area: {
+        units: { m2: "Meter Persegi (m²)", km2: "Kilometer Persegi (km²)", ha: "Hektar (ha)", acre: "Acre" },
+        rates: { m2: 1, km2: 1000000, ha: 10000, acre: 4046.856 },
+        formula: (v, from, to) => {
+          let vInM2 = v * convData.area.rates[from];
+          return vInM2 / convData.area.rates[to];
+        }
+      }
+    };
+
+
+    // --- LOAD AWAL ---
+    window.onload = function() {
+      lucide.createIcons();
+      switchTab('dashboard');
+    }
+  </script>
+</body>
+</html>
